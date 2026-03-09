@@ -15,6 +15,9 @@ export default function Navbar() {
           <Link to="/explore" className={`nav-link ${location.pathname === '/explore' ? 'active' : ''}`}>
             Explore
           </Link>
+          <Link to="/saved" className={`nav-link ${location.pathname === '/saved' ? 'active' : ''}`}>
+  Saved Recipes
+</Link>
         </div>
       </div>
     </nav>

@@ -1,0 +1,61 @@
+.ingredient-section {
+  max-width: 720px;
+  margin: 3rem auto;
+  padding: 0 1.5rem;
+  text-align: center;
+}
+
+.ingredient-section h2 {
+  font-size: 2.1rem;
+  color: #2c3e50;
+  margin-bottom: 1.5rem;
+  font-weight: 600;
+}
+
+.MuiTextField-root {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08) !important;
+}
+
+.MuiOutlinedInput-root {
+  border-radius: 12px;
+  font-size: 1.1rem;
+  padding: 0.4rem 1rem;
+}
+
+.MuiChip-root {
+  background: #fff3e0;
+  color: #e67e22;
+  font-weight: 500;
+  border: none;
+  box-shadow: 0 2px 8px rgba(230, 126, 34, 0.15);
+  margin: 0.4rem !important;
+}
+
+.MuiChip-deleteIcon {
+  color: #e67e22 !important;
+}
+
+.generate-btn {
+  background: linear-gradient(90deg, #f39c12, #e67e22) !important;
+  color: white !important;
+  padding: 0.9rem 2.8rem !important;
+  font-size: 1.1rem !important;
+  font-weight: 600 !important;
+  border-radius: 50px !important;
+  text-transform: none !important;
+  box-shadow: 0 6px 20px rgba(230, 126, 34, 0.3) !important;
+  transition: all 0.3s ease !important;
+  margin-top: 1.8rem !important;
+}
+
+.generate-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(230, 126, 34, 0.4) !important;
+}
+
+.generate-btn:disabled {
+  background: #ccc !important;
+  box-shadow: none !important;
+}

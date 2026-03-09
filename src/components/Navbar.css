@@ -1,35 +1,62 @@
 .navbar {
-  background-color: #fff;
-  padding: 1rem;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  background: white;
+  padding: 1.2rem 2rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(8px);
 }
 
 .navbar-inner {
+  max-width: 1280px;
+  margin: 0 auto;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  max-width: 1200px;
-  margin: 0 auto;
 }
 
 .navbar-logo {
-  font-size: 1.5rem;
-  font-weight: bold;
-  color: #333;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #e67e22;           /* warm orange */
   text-decoration: none;
+  letter-spacing: -0.5px;
 }
 
 .navbar-links {
   display: flex;
-  gap: 1rem;
+  gap: 2.5rem;
 }
 
 .nav-link {
   text-decoration: none;
-  color: #666;
+  color: #555;
   font-weight: 500;
+  font-size: 1.05rem;
+  transition: all 0.25s ease;
+  position: relative;
+}
+
+.nav-link:hover {
+  color: #e67e22;
 }
 
 .nav-link.active {
-  color: #ff6f00; /* Orange accent */
+  color: #e67e22;
+  font-weight: 600;
+}
+
+.nav-link.active::after,
+.nav-link:hover::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 2px;
+  bottom: -6px;
+  left: 0;
+  background-color: #e67e22;
+  border-radius: 2px;
+  transform: scaleX(1);
+  transform-origin: left;
 }
