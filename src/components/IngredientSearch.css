@@ -1,61 +1,84 @@
 .ingredient-section {
-  max-width: 720px;
-  margin: 3rem auto;
+  max-width: 780px;
+  margin: 5rem auto 4rem;
   padding: 0 1.5rem;
   text-align: center;
 }
 
-.ingredient-section h2 {
-  font-size: 2.1rem;
-  color: #2c3e50;
-  margin-bottom: 1.5rem;
-  font-weight: 600;
+.ingredient-section h2,
+.ingredient-section h4 {
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: #1e293b;
+  margin-bottom: 2.2rem;
+  letter-spacing: -0.8px;
+  background: linear-gradient(90deg, #1e293b, #334155);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .MuiTextField-root {
   background: white;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08) !important;
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(249, 115, 22, 0.12);
+  transition: all 0.3s ease;
+}
+
+.MuiTextField-root:hover,
+.MuiTextField-root.Mui-focused {
+  box-shadow: 0 12px 48px rgba(249, 115, 22, 0.22);
+  transform: translateY(-2px);
 }
 
 .MuiOutlinedInput-root {
-  border-radius: 12px;
-  font-size: 1.1rem;
-  padding: 0.4rem 1rem;
+  border-radius: 16px;
+  font-size: 1.12rem;
+  padding: 0.6rem 1.4rem;
+}
+
+.MuiInputLabel-root {
+  color: #64748b;
+  font-weight: 600;
 }
 
 .MuiChip-root {
-  background: #fff3e0;
-  color: #e67e22;
-  font-weight: 500;
+  background: #fff7ed;
+  color: #c2410c;
+  font-weight: 600;
   border: none;
-  box-shadow: 0 2px 8px rgba(230, 126, 34, 0.15);
-  margin: 0.4rem !important;
+  box-shadow: 0 3px 12px rgba(249, 115, 22, 0.18);
+  margin: 0.5rem !important;
+  font-size: 0.98rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 12px;
 }
 
 .MuiChip-deleteIcon {
-  color: #e67e22 !important;
+  color: #c2410c !important;
+  font-size: 1.2rem !important;
 }
 
 .generate-btn {
-  background: linear-gradient(90deg, #f39c12, #e67e22) !important;
+  background: linear-gradient(90deg, #f97316, #ea580c, #c2410c) !important;
   color: white !important;
-  padding: 0.9rem 2.8rem !important;
-  font-size: 1.1rem !important;
-  font-weight: 600 !important;
-  border-radius: 50px !important;
+  padding: 1.1rem 3.5rem !important;
+  font-size: 1.18rem !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
   text-transform: none !important;
-  box-shadow: 0 6px 20px rgba(230, 126, 34, 0.3) !important;
-  transition: all 0.3s ease !important;
-  margin-top: 1.8rem !important;
+  box-shadow: 0 10px 30px rgba(249, 115, 22, 0.35) !important;
+  transition: all 0.35s ease !important;
+  margin-top: 2.2rem !important;
+  letter-spacing: 0.5px;
 }
 
 .generate-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 30px rgba(230, 126, 34, 0.4) !important;
+  transform: translateY(-4px) scale(1.03);
+  box-shadow: 0 16px 48px rgba(249, 115, 22, 0.48) !important;
 }
 
 .generate-btn:disabled {
-  background: #ccc !important;
+  background: #cbd5e1 !important;
   box-shadow: none !important;
+  transform: none !important;
 }

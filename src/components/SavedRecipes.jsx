@@ -14,17 +14,26 @@ import {
   Alert,
   Box,
   Button,
+  Modal,
+  Backdrop,
+  Fade,
 } from '@mui/material';
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
+import CloseIcon from '@mui/icons-material/Close';
 import { red } from '@mui/material/colors';
 
 import { getSavedRecipes, deleteRecipeByExternalId } from '../services/api';
+import RecipeCard from './RecipeCard';
 
 export default function SavedRecipes() {
   const [recipes, setRecipes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [deleteInProgress, setDeleteInProgress] = useState(new Set());
+  const [selectedRecipe, setSelectedRecipe] = useState(null);
+
+  const handleOpenModal = (recipe) => setSelectedRecipe(recipe);
+  const handleCloseModal = () => setSelectedRecipe(null);
 
   const loadRecipes = async () => {
     try {
@@ -121,10 +130,12 @@ export default function SavedRecipes() {
             return (
               <Grid item xs={12} sm={6} md={4} lg={3} key={recipe._id || recipe.externalId}>
                 <Card
+                  onClick={() => handleOpenModal(recipe)}
                   sx={{
                     height: '100%',
                     display: 'flex',
                     flexDirection: 'column',
+                    cursor: 'pointer',
                     transition: 'all 0.22s ease',
                     '&:hover': {
                       transform: 'translateY(-6px)',
@@ -163,7 +174,10 @@ export default function SavedRecipes() {
                     <IconButton
                       color="error"
                       aria-label="delete recipe"
-                      onClick={() => handleDelete(recipe)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDelete(recipe);
+                      }}
                       disabled={isDeleting}
                       sx={{
                         '&:hover': { bgcolor: red[50] },
@@ -182,6 +196,64 @@ export default function SavedRecipes() {
           })}
         </Grid>
       )}
+
+      {/* Recipe Detail Modal */}
+      <Modal
+        open={Boolean(selectedRecipe)}
+        onClose={handleCloseModal}
+        closeAfterTransition
+        slots={{ backdrop: Backdrop }}
+        slotProps={{
+          backdrop: {
+            timeout: 300,
+            sx: { backgroundColor: 'rgba(0, 0, 0, 0.75)', backdropFilter: 'blur(8px)' },
+          },
+        }}
+      >
+        <Fade in={Boolean(selectedRecipe)}>
+          <Box
+            sx={{
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              width: '95%',
+              maxWidth: 800,
+              maxHeight: '90vh',
+              overflow: 'auto',
+              borderRadius: 3,
+              outline: 'none',
+              '&::-webkit-scrollbar': {
+                width: 8,
+              },
+              '&::-webkit-scrollbar-thumb': {
+                backgroundColor: 'rgba(230, 126, 34, 0.5)',
+                borderRadius: 4,
+              },
+            }}
+          >
+            <IconButton
+              onClick={handleCloseModal}
+              sx={{
+                position: 'fixed',
+                top: 20,
+                right: 20,
+                zIndex: 1000,
+                backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
+                '&:hover': {
+                  backgroundColor: '#fff',
+                  transform: 'scale(1.1)',
+                },
+                transition: 'all 0.2s ease',
+              }}
+            >
+              <CloseIcon />
+            </IconButton>
+            <RecipeCard recipe={selectedRecipe} />
+          </Box>
+        </Fade>
+      </Modal>
     </Container>
   );
 }

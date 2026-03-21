@@ -1,54 +1,103 @@
-import { Card, CardContent, Typography, List, ListItem, Chip, Skeleton, Box } from '@mui/material';
+import './RecipeCard.css';
+import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import RestaurantIcon from '@mui/icons-material/Restaurant';
+import LocalFireDepartmentIcon from '@mui/icons-material/LocalFireDepartment';
+import CategoryIcon from '@mui/icons-material/Category';
 
 export default function RecipeCard({ recipe, loading }) {
   if (loading) {
     return (
-      <Card sx={{ maxWidth: 600, margin: '2rem auto' }}>
-        <Skeleton variant="rectangular" height={200} />
-        <CardContent>
-          <Skeleton width="60%" height={40} />
-          <Skeleton width="40%" height={30} />
-          <Skeleton height={200} />
-        </CardContent>
-      </Card>
+      <div className="recipe-card skeleton">
+        <div className="skeleton-image" />
+        <div className="card-content">
+          <div className="skeleton-text large" />
+          <div className="skeleton-text medium" />
+          <div className="skeleton-text small" />
+          <div style={{ marginTop: '2rem' }}>
+            <div className="skeleton-text medium" />
+            <div className="skeleton-text" style={{ width: '80%' }} />
+            <div className="skeleton-text" style={{ width: '65%' }} />
+            <div className="skeleton-text" style={{ width: '75%' }} />
+          </div>
+          <div style={{ marginTop: '2rem' }}>
+            <div className="skeleton-text medium" />
+            <div className="skeleton-text" style={{ width: '100%' }} />
+            <div className="skeleton-text" style={{ width: '90%' }} />
+            <div className="skeleton-text" style={{ width: '95%' }} />
+          </div>
+        </div>
+      </div>
     );
   }
 
   if (!recipe) return null;
 
-  const totalTime = recipe.prepTimeMinutes + recipe.cookTimeMinutes;
+  const totalTime = (recipe.prepTimeMinutes || 0) + (recipe.cookTimeMinutes || 0);
 
   return (
-    <Card sx={{ maxWidth: 600, margin: '2rem auto' }}>
-      <Box sx={{ position: 'relative' }}>
-        <img 
-          src="https://via.placeholder.com/600x200?text=Recipe+Image" 
-          alt={recipe.name} 
-          style={{ width: '100%', height: '200px', objectFit: 'cover' }} 
+    <div className="recipe-card">
+      <div className="recipe-image-container">
+        <img
+          src={recipe.image || `https://source.unsplash.com/800x400/?${encodeURIComponent(recipe.name)},food`}
+          alt={recipe.name}
+          className="recipe-image"
+          onError={(e) => {
+            e.target.src = 'https://images.unsplash.com/photo-1495521821757-a1efb6729352?w=800&h=400&fit=crop';
+          }}
         />
-        <Chip label={`${totalTime} min`} color="warning" sx={{ position: 'absolute', top: 10, right: 10 }} />
-      </Box>
-      <CardContent>
-        <Typography variant="h5" gutterBottom>{recipe.name}</Typography>
-        <Typography variant="body1" gutterBottom>{recipe.description}</Typography>
-        <Typography variant="subtitle2" color="textSecondary" gutterBottom>
-          Servings: {recipe.servings} | Difficulty: {recipe.difficulty} | Category: {recipe.category}
-        </Typography>
-        <Typography variant="subtitle1" gutterBottom>Ingredients</Typography>
-        <List>
-          {recipe.ingredients.map((ing) => (
-            <ListItem key={ing.id} disablePadding>
-              - {ing.quantity} {ing.unit} {ing.name}
-            </ListItem>
+        {totalTime > 0 && (
+          <span className="time-badge">
+            <AccessTimeIcon sx={{ fontSize: 18, mr: 0.5, verticalAlign: 'middle' }} />
+            {totalTime} min
+          </span>
+        )}
+      </div>
+
+      <div className="card-content">
+        <h1 className="card-title">{recipe.name}</h1>
+
+        {recipe.description && (
+          <p className="description">{recipe.description}</p>
+        )}
+
+        <div className="meta-chips">
+          {recipe.servings && (
+            <span className="meta-chip">
+              <RestaurantIcon sx={{ fontSize: 16 }} />
+              {recipe.servings} servings
+            </span>
+          )}
+          {recipe.difficulty && (
+            <span className="meta-chip">
+              <LocalFireDepartmentIcon sx={{ fontSize: 16 }} />
+              {recipe.difficulty}
+            </span>
+          )}
+          {recipe.category && (
+            <span className="meta-chip">
+              <CategoryIcon sx={{ fontSize: 16 }} />
+              {recipe.category}
+            </span>
+          )}
+        </div>
+
+        <h2 className="section-title">Ingredients</h2>
+        <ul className="ingredients-list">
+          {recipe.ingredients?.map((ing, index) => (
+            <li key={ing.id || index}>
+              <span className="ingredient-quantity">{ing.quantity} {ing.unit}</span>
+              <span className="ingredient-name">{ing.name}</span>
+            </li>
           ))}
-        </List>
-        <Typography variant="subtitle1" gutterBottom>Instructions</Typography>
-        <ol>
-          {recipe.steps.map((step, index) => (
+        </ul>
+
+        <h2 className="section-title">Instructions</h2>
+        <ol className="steps-list">
+          {recipe.steps?.map((step, index) => (
             <li key={index}>{step}</li>
           ))}
         </ol>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

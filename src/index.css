@@ -17,3 +17,15 @@ body {
   min-height: 100vh;
   background: linear-gradient(135deg, #fffaf0 0%, #fff 100%);
 }
+.recipe-card,
+.recipe-card * {
+  text-align: left !important;
+}
+
+.recipe-card ol,
+.recipe-card ul,
+.recipe-card li {
+  text-align: left !important;
+  margin-left: 0;
+  padding-left: 2rem;
+}

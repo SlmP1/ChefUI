@@ -1,102 +1,126 @@
 // src/services/api.js
 
-const BASE = 'https://chefbackend-5qv3.onrender.com/recipe';
+const BASE = 'https://chefbackend-5qv3.onrender.com';
+
+// Helper to get auth header
+const getAuthHeader = () => {
+  const token = localStorage.getItem('accessToken');
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};
 
 // ──────────────────────────────────────────────
-// Ingredients (for autocomplete / tag suggestions)
+// Auth endpoints
+// ──────────────────────────────────────────────
+export const registerUser = async (email, password, name) => {
+  const res = await fetch(`${BASE}/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include', // for httpOnly cookie
+    body: JSON.stringify({ email, password, name }),
+  });
+
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.message || 'Registration failed');
+  }
+  return res.json();
+};
+
+export const loginUser = async (email, password) => {
+  const res = await fetch(`${BASE}/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ email, password }),
+  });
+
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.message || 'Login failed');
+  }
+  return res.json();
+};
+
+export const logoutUser = async () => {
+  const res = await fetch(`${BASE}/auth/logout`, {
+    method: 'POST',
+    credentials: 'include',
+  });
+  localStorage.removeItem('accessToken');
+  return res.ok ? res.json() : Promise.reject('Logout failed');
+};
+
+export const refreshAccessToken = async () => {
+  const res = await fetch(`${BASE}/auth/refresh`, {
+    method: 'POST',
+    credentials: 'include',
+  });
+
+  if (!res.ok) throw new Error('Refresh failed');
+  return res.json();
+};
+
+// ──────────────────────────────────────────────
+// Ingredients & Recipe endpoints (protected)
 // ──────────────────────────────────────────────
 export const getIngredients = async () => {
-  try {
-    const response = await fetch(`${BASE}/ingredients`);
-    if (!response.ok) {
-      throw new Error(`Failed to fetch ingredients: ${response.status}`);
-    }
-    const data = await response.json();
-    // Backend returns array of objects → extract names
-    return data.map(item => item.name);
-  } catch (error) {
-    console.error('Error fetching ingredients:', error);
-    throw error;
-  }
+  const res = await fetch(`${BASE}/recipe/ingredients`, {
+    headers: getAuthHeader(),
+  });
+  if (!res.ok) throw new Error('Failed to fetch ingredients');
+  const data = await res.json();
+  return data.map(item => item.name);
 };
 
-// ──────────────────────────────────────────────
-// Generate new recipe from ingredients
-// ──────────────────────────────────────────────
 export const generateRecipe = async (ingredients) => {
-  try {
-    const response = await fetch(`${BASE}/generate`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ ingredients }), // ["Egg", "Salt", "Butter"]
-    });
+  const res = await fetch(`${BASE}/recipe/generate`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...getAuthHeader(),
+    },
+    body: JSON.stringify({ ingredients }),
+  });
 
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.error || `Failed to generate recipe: ${response.status}`);
-    }
-
-    return await response.json();
-  } catch (error) {
-    console.error('Error generating recipe:', error);
-    throw error;
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error || 'Failed to generate recipe');
   }
+  return res.json();
 };
 
-// ──────────────────────────────────────────────
-// Get all saved recipes (with optional query params)
-// ──────────────────────────────────────────────
 export const getSavedRecipes = async (options = {}) => {
-  const {
-    limit = 20,
-    sort = 'newest', // 'newest' | 'oldest'
-  } = options;
+  const { limit = 20, sort = 'newest' } = options;
+  const params = new URLSearchParams({ limit, sort }).toString();
 
-  try {
-    const params = new URLSearchParams({
-      limit: limit.toString(),
-      sort,
-    }).toString();
+  const res = await fetch(`${BASE}/recipe/recipes?${params}`, {
+    headers: getAuthHeader(),
+  });
 
-    const response = await fetch(`${BASE}/recipes?${params}`);
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.error || 'Failed to fetch saved recipes');
-    }
-
-    return await response.json();
-  } catch (error) {
-    console.error('Error fetching saved recipes:', error);
-    throw error;
-  }
+  if (!res.ok) throw new Error('Failed to fetch saved recipes');
+  return res.json();
 };
 
-// ──────────────────────────────────────────────
-// Delete a saved recipe by externalId
-// ──────────────────────────────────────────────
 export const deleteRecipeByExternalId = async (externalId) => {
-  if (!externalId) {
-    throw new Error('externalId is required');
+  const res = await fetch(`${BASE}/recipe/recipes/${externalId}`, {
+    method: 'DELETE',
+    headers: getAuthHeader(),
+  });
+
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error || 'Delete failed');
   }
+  return res.json();
+};
 
-  try {
-    const response = await fetch(`${BASE}/recipes/${externalId}`, {
-      method: 'DELETE',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.error || `Failed to delete recipe: ${response.status}`);
-    }
-
-    return await response.json(); // { message, deletedCount, externalId }
-  } catch (error) {
-    console.error('Error deleting recipe:', error);
-    throw error;
-  }
+export default {
+  getIngredients,
+  generateRecipe,
+  getSavedRecipes,
+  deleteRecipeByExternalId,
+  registerUser,
+  loginUser,
+  logoutUser,
+  refreshAccessToken,
 };
